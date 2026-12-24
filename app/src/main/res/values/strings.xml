@@ -5,6 +5,7 @@
     <!-- Thương hiệu -->
     <string name="brand_wordmark">MEMENTO READ</string>
     <string name="brand_tagline">Đọc chậm lại - Sống sâu sắc hơn</string>
+    <string name="brand_logo_cd">Logo Memento Read</string>
 
     <!-- Điều hướng -->
     <string name="nav_library">Tủ sách</string>

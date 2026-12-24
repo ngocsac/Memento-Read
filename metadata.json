@@ -1,0 +1,6 @@
+{
+  "name": "Memento Read",
+  "description": "Ứng dụng số hóa sách giấy thành PDF ngoại tuyến, quản lý tủ sách cá nhân, xuất/chia sẻ PDF và sao lưu dữ liệu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

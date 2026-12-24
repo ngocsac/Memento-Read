@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Memento Read</string>
+
+    <!-- Thương hiệu -->
+    <string name="brand_wordmark">MEMENTO READ</string>
+    <string name="brand_tagline">Đọc chậm lại - Sống sâu sắc hơn</string>
+
+    <!-- Điều hướng -->
+    <string name="nav_library">Tủ sách</string>
+    <string name="nav_continue">Đọc tiếp</string>
+    <string name="nav_stats">Thống kê</string>
+
+    <!-- Màn hình Tủ sách -->
+    <string name="library_title">Tủ sách</string>
+    <string name="library_scan_book">Scan sách</string>
+    <string name="library_add_book">Thêm sách</string>
+    <string name="library_add_first_book">Thêm cuốn sách đầu tiên</string>
+    <string name="library_search_hint">Tìm theo tên sách hoặc tác giả…</string>
+    <string name="library_search_cd">Tìm kiếm sách</string>
+    <string name="library_clear_search_cd">Xóa từ khóa tìm kiếm</string>
+    <string name="library_close_search_cd">Đóng tìm kiếm</string>
+    <string name="library_empty_title">Tủ sách đang chờ trang đầu tiên</string>
+    <string name="library_empty_body">Thêm những cuốn sách giấy bạn đang sở hữu để chụp, xử lý thành PDF rõ nét và lưu trữ riêng tư ngay trên thiết bị này.</string>
+    <string name="library_empty_filter_title">Không có sách phù hợp</string>
+    <string name="library_empty_filter_body">Thử thay đổi bộ lọc hoặc từ khóa tìm kiếm để xem các cuốn sách khác trong tủ.</string>
+    <string name="library_summary_count">%1$d cuốn sách</string>
+    <string name="library_summary_reading">• %1$d đang đọc</string>
+    <string name="library_illustration_cd">Minh họa cuốn sách mở với chiếc lá xanh đánh dấu trang</string>
+    <string name="library_reset_filter">Hiển thị tất cả</string>
+
+    <!-- Bộ lọc & Trạng thái đọc -->
+    <string name="filter_all">Tất cả</string>
+    <string name="status_unread">Chưa đọc</string>
+    <string name="status_reading">Đang đọc</string>
+    <string name="status_completed">Đã hoàn thành</string>
+
+    <!-- Nguồn sách -->
+    <string name="source_paper">Sách giấy</string>
+    <string name="source_legacy_ebook">Sách cũ (đã lưu)</string>
+    <string name="source_scan">Bản scan PDF</string>
+    <string name="source_other">Khác</string>
+
+    <!-- Màn hình Đọc tiếp -->
+    <string name="continue_title">Đọc tiếp</string>
+    <string name="continue_subtitle">Những cuốn sách bạn đang mở và vị trí đọc gần nhất</string>
+    <string name="continue_section_active">Đang mở gần đây</string>
+    <string name="continue_section_ready">Sẵn sàng bắt đầu</string>
+    <string name="continue_empty_title">Chưa có cuốn sách nào đang đọc</string>
+    <string name="continue_empty_body">Chọn một cuốn trong Tủ sách và chuyển sang trạng thái Đang đọc để lưu lại trang hiện tại.</string>
+    <string name="continue_go_to_library">Mở Tủ sách</string>
+    <string name="continue_start_reading">Bắt đầu đọc</string>
+    <string name="continue_open_detail">Xem &amp; đọc tiếp</string>
+    <string name="continue_desk_cd">Minh họa góc đọc sách yên tĩnh bên ánh nắng sớm</string>
+    <string name="continue_page_of">Trang %1$d / %2$d</string>
+    <string name="continue_page_only">Trang %1$d</string>
+    <string name="continue_updated_prefix">Cập nhật: %1$s</string>
+
+    <!-- Màn hình Thống kê -->
+    <string name="stats_title">Thống kê</string>
+    <string name="stats_subtitle">Nhịp đọc cá nhân từ dữ liệu thực trên thiết bị</string>
+    <string name="stats_goal_yearly_title">Mục tiêu năm %1$d</string>
+    <string name="stats_goal_yearly_value">%1$d / %2$d cuốn</string>
+    <string name="stats_goal_yearly_hint_empty">Đánh dấu “Đã hoàn thành” trong trang chi tiết sách để ghi nhận tiến độ năm nay.</string>
+    <string name="stats_goal_yearly_hint_progress">Bạn còn %1$d cuốn để hoàn thành mục tiêu 5 cuốn trong năm nay.</string>
+    <string name="stats_goal_yearly_hint_done">Bạn đã hoàn thành mục tiêu 5 cuốn sách của năm nay.</string>
+    <string name="stats_goal_daily_title">Tổng trang PDF đã số hóa</string>
+    <string name="stats_goal_daily_value">%1$d trang</string>
+    <string name="stats_goal_daily_note">Mỗi trang được lưu độc lập dạng PDF rõ nét ngay trên thiết bị.</string>
+    <string name="stats_overview_title">Tổng quan tủ sách</string>
+    <string name="stats_total_books">Tổng số sách</string>
+    <string name="stats_reading_books">Đang đọc</string>
+    <string name="stats_unread_books">Chưa đọc</string>
+    <string name="stats_completed_books">Đã hoàn thành</string>
+    <string name="stats_privacy_title">Lưu trữ ngoại tuyến &amp; sao lưu</string>
+    <string name="stats_privacy_body">Mỗi trang sách chụp sẽ được căn thẳng, khử bóng, làm nét chữ và nén thành tệp PDF siêu gọn ngay trên điện thoại. Ảnh gốc tạm chỉ bị xóa sau khi PDF được kiểm tra toàn vẹn.</string>
+    <string name="stats_storage_used">Dung lượng PDF hiện tại: %1$s</string>
+    <string name="stats_roadmap_note">100% ngoại tuyến • Không tài khoản • Không Internet • Không OCR hay AI.</string>
+    <string name="stats_backup_btn">Sao lưu dữ liệu</string>
+    <string name="stats_restore_btn">Phục hồi từ tệp</string>
+
+    <!-- Sao lưu & Phục hồi -->
+    <string name="backup_dialog_title">Sao lưu toàn bộ tủ sách</string>
+    <string name="backup_dialog_desc">Tạo tệp nén ZIP chứa cơ sở dữ liệu, toàn bộ trang PDF, ảnh bìa sách và cấu hình quét. Chọn thư mục Google Drive (nếu đã cài trên máy) hoặc thư mục tùy chọn trên điện thoại.</string>
+    <string name="backup_saved_folder_label">Thư mục mặc định đã lưu: %1$s</string>
+    <string name="backup_save_to_saved_folder_btn">Lưu nhanh vào thư mục đã lưu</string>
+    <string name="backup_pick_folder_btn">Chọn / đổi thư mục trên máy</string>
+    <string name="backup_clear_folder_btn">Bỏ ghim</string>
+    <string name="backup_drive_hint">Mẹo chọn Google Drive: nhấn “Chọn nơi lưu (Drive / Máy)”, mở menu góc trái trình chọn tệp và chọn Google Drive rồi chọn thư mục bạn muốn.</string>
+    <string name="backup_filename_label">Tên tệp sao lưu</string>
+    <string name="backup_encrypt_toggle">Mã hóa bằng mật khẩu (AES-256)</string>
+    <string name="backup_password_label">Mật khẩu bảo vệ (tối thiểu 6 ký tự)</string>
+    <string name="backup_password_confirm_label">Nhập lại mật khẩu</string>
+    <string name="backup_password_warning">Ứng dụng không lưu mật khẩu này. Nếu quên mật khẩu, bạn sẽ không thể mở lại bản sao lưu đã mã hóa.</string>
+    <string name="backup_password_mismatch">Mật khẩu nhập lại không khớp.</string>
+    <string name="backup_password_short">Mật khẩu cần ít nhất 6 ký tự.</string>
+    <string name="backup_confirm_btn">Chọn nơi lưu (Drive / Máy)</string>
+    <string name="backup_working_title">Đang tạo bản sao lưu…</string>
+    <string name="backup_success_title">Sao lưu thành công</string>
+    <string name="backup_success_body">Đã lưu “%1$s” gồm %2$d cuốn sách, %3$d trang (%4$s)%5$s.</string>
+    <string name="backup_encrypted_suffix"> • Đã mã hóa AES-256</string>
+    <string name="backup_folder_saved_msg">Đã lưu thư mục sao lưu mặc định: %1$s</string>
+    <string name="backup_folder_write_error">Không thể tạo tệp trong thư mục đã ghim. Vui lòng chọn nơi lưu thủ công.</string>
+
+    <string name="restore_dialog_title">Xác nhận phục hồi dữ liệu</string>
+    <string name="restore_dialog_summary">Gói sao lưu ngày %1$s gồm %2$d cuốn sách và %3$d trang PDF (%4$s).</string>
+    <string name="restore_dialog_warning">Dữ liệu hiện tại trên máy sẽ được thay thế sau khi toàn bộ tệp được kiểm tra mã SHA-256 và SQLite integrity thành công. Nếu có lỗi, dữ liệu cũ được giữ nguyên.</string>
+    <string name="restore_password_label">Mật khẩu giải mã bản sao lưu</string>
+    <string name="restore_confirm_btn">Phục hồi ngay</string>
+    <string name="restore_working_title">Đang kiểm tra &amp; phục hồi…</string>
+    <string name="restore_success_title">Phục hồi hoàn tất</string>
+    <string name="restore_success_body">Đã khôi phục %1$d cuốn sách và %2$d trang PDF. Ứng dụng sẽ làm mới giao diện ngay.</string>
+    <string name="restore_done_btn">Làm mới ứng dụng</string>
+
+    <!-- Chi tiết sách -->
+    <string name="detail_title">Chi tiết sách</string>
+    <string name="detail_back_cd">Quay lại</string>
+    <string name="detail_edit_cd">Chỉnh sửa sách</string>
+    <string name="detail_delete_cd">Xóa sách</string>
+    <string name="detail_added_date">Ngày thêm: %1$s</string>
+    <string name="detail_completed_date">Hoàn thành: %1$s</string>
+    <string name="detail_description_title">Giới thiệu &amp; ghi chú ban đầu</string>
+    <string name="detail_description_empty">Chưa có mô tả cho cuốn sách này. Nhấn Chỉnh sửa để bổ sung tóm tắt hoặc lý do bạn chọn đọc.</string>
+    <string name="detail_progress_title">Tiến độ &amp; vị trí đọc</string>
+    <string name="detail_status_label">Trạng thái đọc</string>
+    <string name="detail_current_page_label">Trang đang đọc</string>
+    <string name="detail_page_decrease_cd">Giảm một trang</string>
+    <string name="detail_page_increase_cd">Tăng một trang</string>
+    <string name="detail_pages_section_title">Trang sách PDF</string>
+    <string name="detail_pages_count">%1$d trang PDF</string>
+    <string name="detail_pages_count_with_size">%1$d trang PDF • %2$s</string>
+    <string name="detail_pages_empty_note">Chụp trang sách hoặc chọn ảnh từ thư viện để căn thẳng 4 góc, khử bóng và lưu trực tiếp thành PDF nét, nhẹ dung lượng. Không lưu ảnh JPG nặng.</string>
+    <string name="detail_not_found">Không tìm thấy cuốn sách này trong tủ.</string>
+    <string name="detail_add_from_gallery">Chọn ảnh</string>
+    <string name="detail_capture_camera">Quét hàng loạt</string>
+    <string name="detail_open_pdf_reader">Đọc sách PDF</string>
+    <string name="detail_export_pdf">Xuất PDF</string>
+    <string name="detail_multi_select">Chọn nhiều</string>
+    <string name="detail_multi_select_done">Xong</string>
+    <string name="detail_multi_select_count">Đã chọn %1$d trang</string>
+    <string name="detail_multi_select_all">Chọn hết</string>
+    <string name="detail_multi_export_btn">Xuất PDF (%1$d)</string>
+    <string name="detail_multi_delete_btn">Xóa (%1$d)</string>
+    <string name="detail_multi_delete_title">Xóa %1$d trang đã chọn?</string>
+    <string name="detail_multi_delete_message">Các tệp PDF của %1$d trang này sẽ bị xóa khỏi thiết bị. Thứ tự các trang còn lại sẽ tự động cập nhật từ 1.</string>
+    <string name="detail_processing_pdf">Đang xử lý làm phẳng &amp; nén PDF…</string>
+    <string name="detail_page_item_title">Trang %1$d</string>
+    <string name="detail_page_item_pdf_meta">PDF • %1$s</string>
+    <string name="detail_page_item_legacy_meta">Ảnh cũ trên máy</string>
+    <string name="detail_page_thumb_cd">Xem trước trang %1$d</string>
+    <string name="detail_page_replace_cd">Chụp hoặc chọn lại để thay thế trang %1$d</string>
+    <string name="detail_page_move_up_cd">Đưa trang lên trước</string>
+    <string name="detail_page_move_down_cd">Đưa trang xuống sau</string>
+    <string name="detail_page_delete_cd">Xóa trang</string>
+    <string name="detail_replace_dialog_title">Thay thế trang %1$d</string>
+    <string name="detail_replace_dialog_body">Chọn nguồn ảnh mới cho trang %1$d. Tệp PDF cũ chỉ bị xóa sau khi trang mới được kiểm tra và lưu thành công.</string>
+    <string name="detail_replace_camera_btn">Chụp lại bằng camera</string>
+    <string name="detail_replace_gallery_btn">Chọn ảnh từ thiết bị</string>
+    <string name="detail_open_page_list_btn">Danh sách trang sách</string>
+    <string name="detail_open_page_list_sub">%1$d trang PDF • %2$s</string>
+    <string name="detail_open_page_list_sub_simple">%1$d trang PDF</string>
+
+    <!-- Ảnh bìa sách -->
+    <string name="cover_default_cd">Ảnh bìa sách minh họa mặc định</string>
+    <string name="cover_custom_cd">Ảnh bìa của sách %1$s</string>
+    <string name="cover_edit_hint">Đổi ảnh bìa</string>
+    <string name="cover_pick_btn">Chọn ảnh bìa</string>
+    <string name="cover_remove_btn">Dùng bìa mặc định</string>
+    <string name="cover_updated_msg">Đã cập nhật ảnh bìa sách.</string>
+    <string name="cover_removed_msg">Đã chuyển về ảnh bìa mặc định.</string>
+    <string name="cover_error_msg">Không thể lưu ảnh bìa đã chọn.</string>
+
+    <!-- Màn hình Documents to PDF -->
+    <string name="docs_to_pdf_title">Documents to PDF</string>
+    <string name="docs_to_pdf_subtitle">Số hóa nhanh tài liệu và trang sách giấy thành PDF sắc nét, lưu gọn trong Tủ sách.</string>
+    <string name="docs_to_pdf_target_label">Lưu vào sách / tài liệu</string>
+    <string name="docs_to_pdf_new_doc_title">Tài liệu quét %1$s</string>
+    <string name="docs_to_pdf_default_author">Bản quét PDF</string>
+    <string name="docs_to_pdf_open_book_detail">Mở Chi tiết sách</string>
+    <string name="docs_to_pdf_switch_doc">Chọn sách khác</string>
+    <string name="docs_to_pdf_picker_title">Chọn sách / tài liệu đích</string>
+    <string name="docs_to_pdf_create_new">Tạo tài liệu quét mới</string>
+
+    <!-- Màn hình Danh sách trang sách (tối ưu hàng trăm trang) -->
+    <string name="page_list_title">Danh sách trang sách</string>
+    <string name="page_list_subtitle">%1$d trang • %2$s</string>
+    <string name="page_list_empty">Chưa có trang PDF nào trong cuốn sách này.</string>
+    <string name="page_list_cluster_all">Tất cả</string>
+    <string name="page_list_cluster_range">%1$d–%2$d</string>
+    <string name="page_list_select_cluster">Chọn cụm</string>
+    <string name="page_list_clear_selection">Bỏ chọn</string>
+    <string name="page_list_jump_cd">Nhảy đến số trang</string>
+    <string name="page_list_more_cd">Tùy chọn trang %1$d</string>
+    <string name="page_list_action_open">Mở xem PDF</string>
+    <string name="page_list_action_replace">Thay thế trang</string>
+    <string name="page_list_action_move_up">Chuyển lên trước</string>
+    <string name="page_list_action_move_down">Chuyển xuống sau</string>
+    <string name="page_list_action_delete">Xóa trang</string>
+    <string name="page_list_selected_summary">Đã chọn %1$d / %2$d trang</string>
+    <string name="batch_review_add_more_images">Thêm ảnh</string>
+    <string name="msg_images_capped">Đã lấy tối đa %1$d ảnh đầu tiên trong đợt này. Nhấn “Thêm ảnh” ở màn hình xem lại để chọn tiếp.</string>
+
+    <!-- Xuất PDF & Chia sẻ -->
+    <string name="export_dialog_title">Xuất &amp; chia sẻ PDF</string>
+    <string name="export_mode_full">Toàn bộ (%1$d trang)</string>
+    <string name="export_mode_range">Khoảng trang</string>
+    <string name="export_mode_selected">Đã chọn (%1$d trang)</string>
+    <string name="export_range_from">Từ trang</string>
+    <string name="export_range_to">Đến trang</string>
+    <string name="export_filename_label">Tên tệp PDF</string>
+    <string name="export_filename_hint">Tự động làm sạch ký tự đặc biệt và thêm đuôi .pdf</string>
+    <string name="export_confirm_btn">Chọn nơi lưu PDF</string>
+    <string name="export_working_title">Đang ghép tệp PDF…</string>
+    <string name="export_working_progress">Đang ghép trang %1$d / %2$d…</string>
+    <string name="export_cancel_btn">Hủy xuất</string>
+    <string name="export_success_title">Xuất PDF thành công</string>
+    <string name="export_success_body">Tệp “%1$s” gồm %2$d trang (%3$s) đã được lưu an toàn.</string>
+    <string name="export_share_btn">Chia sẻ PDF</string>
+    <string name="export_close_btn">Đóng</string>
+
+    <!-- Máy quét hàng loạt -->
+    <string name="batch_scan_mode_auto">Tự động</string>
+    <string name="batch_scan_mode_manual">Thủ công</string>
+    <string name="batch_scan_hint_searching">Đưa trang sách vào khung ngắm để tự căn mép</string>
+    <string name="batch_scan_hint_acquiring">Đang bám mép trang sách…</string>
+    <string name="batch_scan_hint_locked">Đã khóa khung • Giữ yên để tự chụp</string>
+    <string name="batch_scan_hint_locked_manual">Đã căn vừa trang sách • Nhấn nút chụp</string>
+    <string name="batch_scan_hint_holding">Giữ khung • Đang bám theo trang</string>
+    <string name="batch_scan_hint_steady">Giữ yên để tự động chụp…</string>
+    <string name="batch_scan_hint_manual">Đưa trang sách vào khung rồi nhấn chụp</string>
+    <string name="batch_scan_hint_cooldown">Lật sang trang tiếp theo…</string>
+    <string name="batch_scan_preset_summary">%1$s • %2$s</string>
+    <string name="batch_scan_auto_flatten_short">Phẳng &amp; khử bóng</string>
+    <string name="batch_scan_captured_toast">Đã chụp trang %1$d</string>
+    <string name="batch_scan_done_btn">Xong (%1$d)</string>
+    <string name="batch_scan_flash_cd">Bật hoặc tắt đèn flash</string>
+    <string name="batch_scan_shutter_cd">Chụp trang sách</string>
+    <string name="batch_scan_permission_title">Cần quyền camera để quét sách</string>
+    <string name="batch_scan_permission_body">Cấp quyền camera để nhận diện trực tiếp 4 góc trang sách và chụp liên tục. Mọi xử lý đều chạy hoàn toàn ngoại tuyến trên thiết bị.</string>
+    <string name="batch_scan_grant_permission">Cấp quyền camera</string>
+    <string name="batch_scan_pick_instead">Chọn nhiều ảnh từ máy</string>
+    <string name="batch_scan_discard_title">Hủy lô trang vừa chụp?</string>
+    <string name="batch_scan_discard_message">Bạn đang có %1$d trang chưa lưu thành PDF. Thoát bây giờ sẽ xóa các ảnh tạm này.</string>
+    <string name="batch_scan_discard_confirm">Thoát &amp; xóa tạm</string>
+    <string name="batch_scan_camera_error">Không thể khởi động camera trên thiết bị này. Bạn vẫn có thể chọn nhiều ảnh để xử lý sang PDF.</string>
+
+    <!-- Xem lại lô trang & xuất PDF -->
+    <string name="batch_review_title">Lô quét (%1$d trang)</string>
+    <string name="batch_review_subtitle">Chạm vào từng trang để chỉnh lại 4 góc hoặc xoay ảnh. Toàn bộ sẽ được khử bóng, làm phẳng và nén thành PDF sắc nét.</string>
+    <string name="batch_review_add_more">Quét thêm</string>
+    <string name="batch_review_convert_btn">Lưu %1$d trang sang PDF</string>
+    <string name="batch_review_converting">Đang khử bóng &amp; nén PDF trang %1$d / %2$d…</string>
+    <string name="batch_review_edit_corner">Chỉnh góc</string>
+    <string name="batch_review_remove_item_cd">Bỏ trang khỏi lô quét</string>
+    <string name="batch_review_page_label">Trang #%1$d</string>
+    <string name="msg_batch_pdf_saved">Đã lưu %1$d trang PDF (%2$s).</string>
+
+    <!-- Căn chỉnh góc & Chuyển PDF -->
+    <string name="scanner_title">Căn chỉnh trang PDF</string>
+    <string name="scanner_title_queue">Chỉnh trang (%1$d / %2$d)</string>
+    <string name="scanner_title_replace">Thay thế trang %1$d</string>
+    <string name="scanner_subtitle">Kéo tự do 4 góc hoặc 4 cạnh bám sát mép sách. Các cạnh sẽ tự xoay thẳng, khử bóng và cân bằng sáng khi xuất PDF.</string>
+    <string name="scanner_mode_original">Gốc</string>
+    <string name="scanner_mode_auto_clean">Tiêu chuẩn</string>
+    <string name="scanner_mode_enhanced">Magic Color</string>
+    <string name="scanner_mode_sharp_doc">Siêu nét</string>
+    <string name="scanner_mode_grayscale">Thang xám</string>
+    <string name="scanner_mode_black_white">Đen trắng</string>
+    <string name="scanner_a4_toggle">Chuẩn A4</string>
+    <string name="scanner_auto_flatten_toggle">Làm phẳng &amp; khử bóng</string>
+    <string name="scanner_adjust_tone_toggle">Độ sáng &amp; tương phản</string>
+    <string name="scanner_brightness_label">Độ sáng: %1$d</string>
+    <string name="scanner_contrast_label">Tương phản: %1$.2f×</string>
+    <string name="scanner_reset_tone">Đặt lại</string>
+    <string name="scanner_auto_detect">Tự căn góc</string>
+    <string name="scanner_reset_full">Toàn ảnh</string>
+    <string name="scanner_rotate_cd">Xoay 90 độ</string>
+    <string name="scanner_preview_btn">Xem trước PDF</string>
+    <string name="scanner_back_adjust_btn">Chỉnh lại góc</string>
+    <string name="scanner_save_pdf_btn">Lưu thành PDF</string>
+    <string name="scanner_replace_pdf_btn">Cập nhật trang</string>
+    <string name="scanner_save_next_btn">Áp dụng &amp; quay lại</string>
+    <string name="scanner_skip_btn">Bỏ qua</string>
+    <string name="scanner_processing">Đang khử bóng, làm phẳng &amp; nén PDF…</string>
+    <string name="scanner_preview_info">Dung lượng dự kiến: %1$s (%2$d × %3$d px)</string>
+    <string name="scanner_load_error">Không thể đọc ảnh đã chọn.</string>
+
+    <!-- Trình đọc PDF (KHÔNG có tìm kiếm văn bản/OCR) -->
+    <string name="reader_page_badge">Trang %1$d / %2$d</string>
+    <string name="reader_jump_cd">Chuyển nhanh đến số trang</string>
+    <string name="reader_jump_dialog_title">Đi đến trang</string>
+    <string name="reader_jump_dialog_label">Nhập số trang (1 – %1$d)</string>
+    <string name="reader_jump_dialog_confirm">Chuyển tới</string>
+    <string name="reader_jump_error_range">Vui lòng nhập số từ 1 đến %1$d.</string>
+    <string name="reader_prev_page">Trước</string>
+    <string name="reader_next_page">Sau</string>
+    <string name="reader_zoom_hint">Chụm hai ngón hoặc chạm đúp để phóng to • Vuốt ngang để lật trang</string>
+    <string name="reader_opening_pdf">Đang mở PDF…</string>
+    <string name="reader_edit_btn">Chỉnh sửa</string>
+    <string name="reader_file_missing">Không tìm thấy tệp trang PDF trên thiết bị.</string>
+    <string name="reader_empty_pages">Cuốn sách này chưa có trang PDF nào.</string>
+    <string name="reader_delete_page_title">Xóa trang %1$d?</string>
+    <string name="reader_delete_page_message">Tệp PDF của trang này sẽ bị xóa khỏi thiết bị. Thứ tự các trang còn lại sẽ tự động cập nhật.</string>
+    <string name="reader_delete_page_confirm">Xóa trang</string>
+
+    <!-- Thêm / Sửa sách -->
+    <string name="form_add_title">Thêm sách mới</string>
+    <string name="form_edit_title">Chỉnh sửa sách</string>
+    <string name="form_close_cd">Đóng biểu mẫu</string>
+    <string name="form_save_btn">Lưu sách</string>
+    <string name="form_update_btn">Lưu thay đổi</string>
+    <string name="form_label_title">Tên sách *</string>
+    <string name="form_placeholder_title">Ví dụ: Đắc nhân tâm</string>
+    <string name="form_label_author">Tác giả *</string>
+    <string name="form_placeholder_author">Ví dụ: Dale Carnegie</string>
+    <string name="form_label_description">Mô tả (tùy chọn)</string>
+    <string name="form_placeholder_description">Ghi chú ngắn về nội dung hoặc phiên bản sách…</string>
+    <string name="form_label_source">Nguồn sách</string>
+    <string name="form_label_status">Trạng thái đọc</string>
+    <string name="form_label_total_pages">Tổng số trang (tùy chọn)</string>
+    <string name="form_label_current_page">Trang đang đọc (tùy chọn)</string>
+    <string name="form_error_title_required">Vui lòng nhập tên sách.</string>
+    <string name="form_error_author_required">Vui lòng nhập tên tác giả.</string>
+    <string name="form_error_invalid_number">Vui lòng nhập số trang hợp lệ.</string>
+    <string name="form_error_page_exceeds_total">Trang hiện tại không thể lớn hơn tổng số trang.</string>
+
+    <!-- Xác nhận xóa -->
+    <string name="delete_dialog_title">Xóa cuốn sách này?</string>
+    <string name="delete_dialog_message">“%1$s” cùng tiến độ đọc và toàn bộ các trang PDF cục bộ sẽ bị xóa vĩnh viễn khỏi thiết bị. Thao tác này không thể hoàn tác.</string>
+    <string name="delete_dialog_confirm">Xóa sách</string>
+    <string name="delete_dialog_cancel">Hủy</string>
+
+    <!-- Thông báo phản hồi & Lỗi -->
+    <string name="msg_book_added">Đã thêm “%1$s” vào tủ sách.</string>
+    <string name="msg_book_updated">Đã cập nhật thông tin sách.</string>
+    <string name="msg_book_deleted">Đã xóa sách khỏi tủ sách.</string>
+    <string name="msg_started_reading">Đã chuyển sang Đọc tiếp.</string>
+    <string name="msg_progress_saved">Đã lưu tiến độ đọc.</string>
+    <string name="msg_pdf_page_saved">Đã lưu trang PDF (%1$s).</string>
+    <string name="msg_pdf_page_replaced">Đã thay thế trang PDF (%1$s).</string>
+    <string name="msg_page_deleted">Đã xóa trang sách.</string>
+    <string name="msg_pages_deleted">Đã xóa %1$d trang sách.</string>
+    <string name="msg_camera_permission_denied">Cần quyền camera để chụp trang sách. Bạn vẫn có thể chọn ảnh từ thư viện.</string>
+    <string name="msg_camera_unavailable">Không tìm thấy ứng dụng camera trên thiết bị này.</string>
+    <string name="msg_error_import_pages">Không thể xử lý và nén trang PDF. Vui lòng thử lại.</string>
+    <string name="msg_error_generic">Không thể thao tác dữ liệu cục bộ. Vui lòng thử lại.</string>
+    <string name="msg_error_raw_text">%1$s</string>
+    <string name="msg_error_load">Không thể tải dữ liệu từ cơ sở dữ liệu cục bộ.</string>
+    <string name="msg_retry">Thử lại</string>
+    <string name="msg_loading">Đang mở tủ sách…</string>
+    <string name="msg_export_cancelled">Đã hủy xuất PDF.</string>
+</resources>

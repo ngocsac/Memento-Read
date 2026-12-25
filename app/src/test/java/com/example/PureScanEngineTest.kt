@@ -12,6 +12,8 @@ import com.example.core.scan.Quad
 import com.example.core.scan.ScanFilter
 import com.example.core.scan.YuvFrame
 import com.example.data.local.entity.BookPageEntity
+import com.example.data.local.entity.HighlightColor
+import com.example.data.local.entity.HighlightPathCodec
 import com.example.data.pdf.PdfExporter
 import com.example.ui.screens.PageClusterHelper
 import java.io.ByteArrayOutputStream
@@ -854,5 +856,24 @@ class PureScanEngineTest {
         assertEquals(10, lastClusterPages.size)
         assertEquals(251, lastClusterPages.first().pageNumber)
         assertEquals(260, lastClusterPages.last().pageNumber)
+    }
+
+    @Test
+    fun `highlight path codec encodes decodes clamps and parses color hex safely`() {
+        val rawPoints = listOf(-0.2f to 0.35f, 0.5f to 0.36f, 1.4f to 0.38f)
+        val encoded = HighlightPathCodec.encode(rawPoints)
+        val decoded = HighlightPathCodec.decode(encoded)
+        assertEquals(3, decoded.size)
+        assertEquals(0f, decoded[0].first, 0.001f)
+        assertEquals(0.35f, decoded[0].second, 0.001f)
+        assertEquals(0.5f, decoded[1].first, 0.001f)
+        assertEquals(1f, decoded[2].first, 0.001f)
+        assertTrue(HighlightPathCodec.decode("").isEmpty())
+        assertTrue(HighlightPathCodec.decode("broken").isEmpty())
+
+        assertEquals(HighlightColor.YELLOW, HighlightColor.fromHex("#FDE047"))
+        assertEquals(HighlightColor.BLUE, HighlightColor.fromHex("#7dd3fc"))
+        assertEquals(HighlightColor.PINK, HighlightColor.fromHex("#F9A8D4"))
+        assertEquals(HighlightColor.YELLOW, HighlightColor.fromHex("#000000"))
     }
 }

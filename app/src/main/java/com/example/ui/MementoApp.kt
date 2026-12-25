@@ -530,9 +530,11 @@ fun MementoApp(
             PdfReaderScreen(
                 bookWithProgress = uiState.selectedDetailBook,
                 pages = uiState.activeDetailPages,
+                highlights = uiState.activeDetailHighlights,
                 initialPageId = destination.initialPageId,
                 onBack = viewModel::navigateBackFromReader,
                 onCurrentPageChange = { id, page -> viewModel.updateCurrentPage(id, page, showToast = false) },
+                onSaveHighlights = viewModel::savePageHighlights,
                 onRequestDeletePage = viewModel::requestDeletePage,
                 snackbarHostState = snackbarHostState,
                 modifier = modifier

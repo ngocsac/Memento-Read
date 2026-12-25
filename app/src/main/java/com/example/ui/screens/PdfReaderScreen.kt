@@ -4,13 +4,18 @@ import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,17 +30,23 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.NavigateBefore
 import androidx.compose.material.icons.automirrored.outlined.NavigateNext
+import androidx.compose.material.icons.automirrored.outlined.Undo
 import androidx.compose.material.icons.outlined.BrokenImage
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Pin
+import androidx.compose.material.icons.rounded.BorderColor
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -52,11 +63,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -66,20 +79,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.local.entity.BookPageEntity
 import com.example.data.local.entity.BookWithProgress
+import com.example.data.local.entity.DraftHighlightStroke
+import com.example.data.local.entity.HighlightColor
+import com.example.data.local.entity.HighlightPathCodec
+import com.example.data.local.entity.PageHighlightEntity
 import com.example.data.pdf.PdfPageRenderer
 import com.example.data.repository.effectiveFilePath
+import kotlin.math.hypot
 import kotlinx.coroutines.launch
 
 /**
@@ -92,9 +118,11 @@ import kotlinx.coroutines.launch
 fun PdfReaderScreen(
     bookWithProgress: BookWithProgress?,
     pages: List<BookPageEntity>,
+    highlights: List<PageHighlightEntity>,
     initialPageId: Long?,
     onBack: () -> Unit,
     onCurrentPageChange: (Long, Int) -> Unit,
+    onSaveHighlights: (Long, Long, List<DraftHighlightStroke>, () -> Unit) -> Unit,
     onRequestDeletePage: (BookPageEntity) -> Unit,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier
@@ -119,10 +147,19 @@ fun PdfReaderScreen(
     var currentPageZoom by remember(pagerState.currentPage) { mutableFloatStateOf(1f) }
     var showJumpDialog by remember { mutableStateOf(false) }
     var isEditToolsExpanded by remember { mutableStateOf(false) }
+    var activeHighlightColor by remember { mutableStateOf<HighlightColor?>(null) }
+    val draftHighlightsByPage = remember { mutableStateMapOf<Long, List<DraftHighlightStroke>>() }
 
     val safeIndex = if (pages.isEmpty()) 0 else pagerState.currentPage.coerceIn(0, pages.lastIndex)
     val currentPageEntity = pages.getOrNull(safeIndex)
+    val currentPageId = currentPageEntity?.id
     val pagePaths = remember(pages) { pages.map { it.effectiveFilePath() } }
+
+    val highlightsByPage = remember(highlights) {
+        highlights.groupBy { it.pageId }
+    }
+    val currentSavedCount = currentPageId?.let { highlightsByPage[it]?.size ?: 0 } ?: 0
+    val currentDrafts = currentPageId?.let { draftHighlightsByPage[it].orEmpty() }.orEmpty()
 
     LaunchedEffect(bookId, currentPageEntity?.pageNumber) {
         val number = currentPageEntity?.pageNumber ?: return@LaunchedEffect
@@ -233,6 +270,34 @@ fun PdfReaderScreen(
                         .navigationBarsPadding()
                 ) {
                     val progressRatio = ((safeIndex + 1).toFloat() / pages.size.toFloat()).coerceIn(0f, 1f)
+                    HighlightToolbar(
+                        selectedColor = activeHighlightColor,
+                        savedCount = currentSavedCount,
+                        draftCount = currentDrafts.size,
+                        onToggleColor = { color ->
+                            activeHighlightColor = if (activeHighlightColor == color) null else color
+                        },
+                        onUndoDraft = {
+                            val pid = currentPageId ?: return@HighlightToolbar
+                            val existing = draftHighlightsByPage[pid].orEmpty()
+                            if (existing.isNotEmpty()) {
+                                val next = existing.dropLast(1)
+                                if (next.isEmpty()) draftHighlightsByPage.remove(pid)
+                                else draftHighlightsByPage[pid] = next
+                            }
+                        },
+                        onSaveDrafts = {
+                            val bId = bookId ?: return@HighlightToolbar
+                            val pId = currentPageId ?: return@HighlightToolbar
+                            val toSave = draftHighlightsByPage[pId].orEmpty()
+                            if (toSave.isNotEmpty()) {
+                                onSaveHighlights(bId, pId, toSave) {
+                                    draftHighlightsByPage.remove(pId)
+                                    activeHighlightColor = null
+                                }
+                            }
+                        }
+                    )
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -391,7 +456,7 @@ fun PdfReaderScreen(
             ) {
                 HorizontalPager(
                     state = pagerState,
-                    userScrollEnabled = currentPageZoom <= 1.03f,
+                    userScrollEnabled = currentPageZoom <= 1.03f && activeHighlightColor == null,
                     beyondViewportPageCount = 1,
                     modifier = Modifier
                         .fillMaxSize()
@@ -399,31 +464,151 @@ fun PdfReaderScreen(
                 ) { pageIndex ->
                     val page = pages[pageIndex]
                     val isCurrent = pageIndex == pagerState.currentPage
+                    val savedForPage = highlightsByPage[page.id].orEmpty()
+                    val draftsForPage = draftHighlightsByPage[page.id].orEmpty()
                     ZoomablePdfPage(
                         page = page,
+                        savedHighlights = savedForPage,
+                        draftHighlights = draftsForPage,
+                        activeHighlightColor = if (isCurrent) activeHighlightColor else null,
+                        onAddDraftStroke = { stroke ->
+                            val existing = draftHighlightsByPage[page.id].orEmpty()
+                            draftHighlightsByPage[page.id] = existing + stroke
+                        },
                         onZoomChanged = { zoom ->
                             if (isCurrent) currentPageZoom = zoom
                         }
                     )
                 }
+            }
+        }
+    }
+}
 
-                if (currentPageZoom <= 1.03f) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.background.copy(alpha = 0.88f),
-                        shape = RoundedCornerShape(20.dp),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 12.dp)
-                    ) {
-                        Text(
-                            text = stringResource(R.string.reader_zoom_hint),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+@Composable
+private fun HighlightToolbar(
+    selectedColor: HighlightColor?,
+    savedCount: Int,
+    draftCount: Int,
+    onToggleColor: (HighlightColor) -> Unit,
+    onUndoDraft: () -> Unit,
+    onSaveDrafts: () -> Unit
+) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.BorderColor,
+            contentDescription = stringResource(R.string.reader_highlight_label),
+            tint = if (selectedColor != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp)
+        )
+        Text(
+            text = stringResource(R.string.reader_highlight_label),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        HighlightColor.entries.forEach { color ->
+            val labelRes = when (color) {
+                HighlightColor.YELLOW -> R.string.reader_highlight_yellow
+                HighlightColor.BLUE -> R.string.reader_highlight_blue
+                HighlightColor.PINK -> R.string.reader_highlight_pink
+            }
+            val colorLabel = stringResource(labelRes)
+            val cd = stringResource(R.string.reader_highlight_color_cd, colorLabel)
+            val isSelected = selectedColor == color
+            Box(
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(onClick = { onToggleColor(color) })
+                    .semantics { contentDescription = cd }
+                    .testTag("highlight_color_${color.name.lowercase()}"),
+                contentAlignment = Alignment.Center
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(if (isSelected) 32.dp else 26.dp)
+                        .clip(CircleShape)
+                        .background(Color(color.colorArgb))
+                        .border(
+                            width = if (isSelected) 2.5.dp else 1.dp,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.6f),
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (isSelected) {
+                        Icon(
+                            imageVector = Icons.Outlined.Check,
+                            contentDescription = null,
+                            tint = Color(0xFF1A2A20),
+                            modifier = Modifier.size(16.dp)
                         )
                     }
                 }
+            }
+        }
+
+        Spacer(modifier = Modifier.weight(1f))
+
+        if (draftCount > 0) {
+            IconButton(
+                onClick = onUndoDraft,
+                modifier = Modifier.testTag("highlight_undo_button")
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Outlined.Undo,
+                    contentDescription = stringResource(R.string.reader_highlight_undo),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Button(
+                onClick = onSaveDrafts,
+                shape = RoundedCornerShape(10.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                modifier = Modifier.testTag("highlight_save_button")
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Check,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(
+                    text = stringResource(R.string.reader_highlight_save),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1
+                )
+            }
+        } else if (savedCount > 0) {
+            Surface(
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.testTag("highlight_saved_count_badge")
+            ) {
+                Text(
+                    text = stringResource(R.string.reader_highlight_saved_count, savedCount),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    maxLines = 1,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                )
             }
         }
     }
@@ -432,6 +617,10 @@ fun PdfReaderScreen(
 @Composable
 private fun ZoomablePdfPage(
     page: BookPageEntity,
+    savedHighlights: List<PageHighlightEntity>,
+    draftHighlights: List<DraftHighlightStroke>,
+    activeHighlightColor: HighlightColor?,
+    onAddDraftStroke: (DraftHighlightStroke) -> Unit,
     onZoomChanged: (Float) -> Unit
 ) {
     val filePath = page.effectiveFilePath()
@@ -454,8 +643,21 @@ private fun ZoomablePdfPage(
         }
     }
 
+    val decodedSaved = remember(savedHighlights) {
+        savedHighlights.map { entity ->
+            Triple(
+                Color(HighlightColor.fromHex(entity.colorHex).colorArgb),
+                HighlightPathCodec.decode(entity.pointsJson),
+                entity.strokeWidthRatio
+            )
+        }
+    }
+
     var scale by remember(page.id) { mutableFloatStateOf(1f) }
     var offset by remember(page.id) { mutableStateOf(Offset.Zero) }
+    var activeStrokePoints by remember(page.id, activeHighlightColor) {
+        mutableStateOf<List<Pair<Float, Float>>>(emptyList())
+    }
 
     val transformableState = rememberTransformableState { zoomChange, panChange, _ ->
         val nextScale = (scale * zoomChange).coerceIn(1f, 4f)
@@ -517,34 +719,53 @@ private fun ZoomablePdfPage(
             }
 
             else -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(page.id) {
-                            detectTapGestures(
-                                onDoubleTap = {
-                                    if (scale > 1.05f) {
-                                        scale = 1f
-                                        offset = Offset.Zero
-                                    } else {
-                                        scale = 2.2f
-                                    }
-                                    onZoomChanged(scale)
+                val bmp = bitmap!!
+                val imgAspect = if (bmp.height > 0) bmp.width.toFloat() / bmp.height.toFloat() else 0.707f
+                val containerModifier = Modifier
+                    .fillMaxSize()
+                    .let { mod ->
+                        if (activeHighlightColor == null) {
+                            mod
+                                .pointerInput(page.id) {
+                                    detectTapGestures(
+                                        onDoubleTap = {
+                                            if (scale > 1.05f) {
+                                                scale = 1f
+                                                offset = Offset.Zero
+                                            } else {
+                                                scale = 2.2f
+                                            }
+                                            onZoomChanged(scale)
+                                        }
+                                    )
                                 }
-                            )
+                                .transformable(
+                                    state = transformableState,
+                                    lockRotationOnZoomPan = true,
+                                    canPan = { scale > 1.03f }
+                                )
+                        } else {
+                            mod
                         }
-                        .transformable(
-                            state = transformableState,
-                            lockRotationOnZoomPan = true,
-                            canPan = { scale > 1.03f }
-                        ),
+                    }
+
+                BoxWithConstraints(
+                    modifier = containerModifier,
                     contentAlignment = Alignment.Center
                 ) {
+                    val containerAspect = if (maxHeight.value > 0f) maxWidth.value / maxHeight.value else imgAspect
+                    val (fitW, fitH) = if (containerAspect > imgAspect) {
+                        (maxHeight * imgAspect) to maxHeight
+                    } else {
+                        maxWidth to (maxWidth / imgAspect)
+                    }
+
                     Surface(
                         color = Color.White,
                         shape = RoundedCornerShape(4.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier
+                            .size(width = fitW, height = fitH)
                             .graphicsLayer(
                                 scaleX = scale,
                                 scaleY = scale,
@@ -553,12 +774,112 @@ private fun ZoomablePdfPage(
                             )
                             .clip(RoundedCornerShape(4.dp))
                     ) {
-                        Image(
-                            bitmap = bitmap!!.asImageBitmap(),
-                            contentDescription = stringResource(R.string.detail_page_thumb_cd, page.pageNumber),
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxSize()
-                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .let { boxMod ->
+                                    if (activeHighlightColor != null) {
+                                        boxMod.pointerInput(page.id, activeHighlightColor) {
+                                            detectDragGestures(
+                                                onDragStart = { startOffset ->
+                                                    val nx = (startOffset.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                                    val ny = (startOffset.y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                                    activeStrokePoints = listOf(nx to ny)
+                                                },
+                                                onDrag = { change, _ ->
+                                                    change.consume()
+                                                    val nx = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                                    val ny = (change.position.y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                                    val prev = activeStrokePoints.lastOrNull()
+                                                    if (prev == null || hypot(nx - prev.first, ny - prev.second) >= 0.005f) {
+                                                        activeStrokePoints = activeStrokePoints + (nx to ny)
+                                                    }
+                                                },
+                                                onDragEnd = {
+                                                    val pts = activeStrokePoints
+                                                    activeStrokePoints = emptyList()
+                                                    if (pts.isNotEmpty()) {
+                                                        val finalized = if (pts.size == 1) {
+                                                            val p = pts.first()
+                                                            listOf(p, (p.first + 0.004f).coerceAtMost(1f) to p.second)
+                                                        } else {
+                                                            pts
+                                                        }
+                                                        onAddDraftStroke(
+                                                            DraftHighlightStroke(
+                                                                color = activeHighlightColor,
+                                                                points = finalized
+                                                            )
+                                                        )
+                                                    }
+                                                },
+                                                onDragCancel = {
+                                                    activeStrokePoints = emptyList()
+                                                }
+                                            )
+                                        }
+                                    } else {
+                                        boxMod
+                                    }
+                                }
+                        ) {
+                            Image(
+                                bitmap = bmp.asImageBitmap(),
+                                contentDescription = stringResource(R.string.detail_page_thumb_cd, page.pageNumber),
+                                contentScale = ContentScale.FillBounds,
+                                modifier = Modifier.fillMaxSize()
+                            )
+
+                            Canvas(modifier = Modifier.fillMaxSize()) {
+                                fun drawHighlightPolyline(
+                                    color: Color,
+                                    points: List<Pair<Float, Float>>,
+                                    widthRatio: Float
+                                ) {
+                                    if (points.isEmpty()) return
+                                    val strokePx = (size.height * widthRatio).coerceAtLeast(6f)
+                                    val path = Path().apply {
+                                        val first = points.first()
+                                        moveTo(first.first * size.width, first.second * size.height)
+                                        if (points.size == 1) {
+                                            lineTo((first.first + 0.004f) * size.width, first.second * size.height)
+                                        } else {
+                                            for (i in 1 until points.size) {
+                                                val pt = points[i]
+                                                lineTo(pt.first * size.width, pt.second * size.height)
+                                            }
+                                        }
+                                    }
+                                    drawPath(
+                                        path = path,
+                                        color = color.copy(alpha = 0.38f),
+                                        style = Stroke(
+                                            width = strokePx,
+                                            cap = StrokeCap.Round,
+                                            join = StrokeJoin.Round
+                                        )
+                                    )
+                                }
+
+                                decodedSaved.forEach { (color, pts, ratio) ->
+                                    drawHighlightPolyline(color, pts, ratio)
+                                }
+                                draftHighlights.forEach { draft ->
+                                    drawHighlightPolyline(
+                                        Color(draft.color.colorArgb),
+                                        draft.points,
+                                        draft.strokeWidthRatio
+                                    )
+                                }
+                                if (activeHighlightColor != null && activeStrokePoints.isNotEmpty()) {
+                                    drawHighlightPolyline(
+                                        Color(activeHighlightColor.colorArgb),
+                                        activeStrokePoints,
+                                        DraftHighlightStroke.DEFAULT_STROKE_WIDTH_RATIO
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

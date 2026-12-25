@@ -6,6 +6,7 @@ import com.example.data.backup.BackupSummary
 import com.example.data.backup.RestoreSummary
 import com.example.data.local.entity.BookPageEntity
 import com.example.data.local.entity.BookWithProgress
+import com.example.data.local.entity.PageHighlightEntity
 import com.example.data.model.BookSource
 import com.example.data.model.ReadingStats
 import com.example.data.model.ReadingStatus
@@ -158,6 +159,7 @@ data class MementoUiState(
     val totalStorageBytes: Long = 0L,
     val pageCountsByBook: Map<Long, Int> = emptyMap(),
     val activeDetailPages: List<BookPageEntity> = emptyList(),
+    val activeDetailHighlights: List<PageHighlightEntity> = emptyList(),
     val isStagingPages: Boolean = false,
     val batchScanState: BatchScanState? = null,
     val exportPdfState: ExportPdfState = ExportPdfState.Idle,

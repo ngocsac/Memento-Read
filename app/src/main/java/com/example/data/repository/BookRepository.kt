@@ -4,10 +4,14 @@ import androidx.room.withTransaction
 import com.example.data.local.MementoDatabase
 import com.example.data.local.dao.BookDao
 import com.example.data.local.dao.BookPageDao
+import com.example.data.local.dao.PageHighlightDao
 import com.example.data.local.dao.ReadingProgressDao
 import com.example.data.local.entity.BookEntity
 import com.example.data.local.entity.BookPageEntity
 import com.example.data.local.entity.BookWithProgress
+import com.example.data.local.entity.DraftHighlightStroke
+import com.example.data.local.entity.HighlightPathCodec
+import com.example.data.local.entity.PageHighlightEntity
 import com.example.data.local.entity.ReadingProgressEntity
 import com.example.data.model.BookSource
 import com.example.data.model.OcrStatus
@@ -72,6 +76,14 @@ interface BookRepository {
     suspend fun deletePageAndRenumber(bookId: Long, pageId: Long): List<String>
     suspend fun deletePagesAndRenumber(bookId: Long, pageIds: List<Long>): List<String>
     suspend fun movePage(bookId: Long, pageId: Long, direction: Int): Boolean
+
+    // Tô sáng (highlight) yêu thích — chỉ hỗ trợ lưu thêm, không có xóa/gỡ lưu
+    fun observeHighlightsForBook(bookId: Long): Flow<List<PageHighlightEntity>>
+    suspend fun savePageHighlights(
+        bookId: Long,
+        pageId: Long,
+        drafts: List<DraftHighlightStroke>
+    ): Int
 }
 
 /**
@@ -82,6 +94,7 @@ class OfflineBookRepository(
     private val bookDao: BookDao = database.bookDao(),
     private val bookPageDao: BookPageDao = database.bookPageDao(),
     private val readingProgressDao: ReadingProgressDao = database.readingProgressDao(),
+    private val pageHighlightDao: PageHighlightDao = database.pageHighlightDao(),
     private val clock: () -> Long = System::currentTimeMillis
 ) : BookRepository {
 
@@ -394,6 +407,30 @@ class OfflineBookRepository(
             }
             true
         }
+    }
+
+    override fun observeHighlightsForBook(bookId: Long): Flow<List<PageHighlightEntity>> =
+        pageHighlightDao.observeHighlightsForBook(bookId)
+
+    override suspend fun savePageHighlights(
+        bookId: Long,
+        pageId: Long,
+        drafts: List<DraftHighlightStroke>
+    ): Int {
+        val validDrafts = drafts.filter { it.points.isNotEmpty() }
+        if (validDrafts.isEmpty()) return 0
+        val now = clock()
+        val entities = validDrafts.map { draft ->
+            PageHighlightEntity(
+                bookId = bookId,
+                pageId = pageId,
+                colorHex = draft.color.hex,
+                pointsJson = HighlightPathCodec.encode(draft.points),
+                strokeWidthRatio = draft.strokeWidthRatio,
+                createdAt = now
+            )
+        }
+        return pageHighlightDao.insertHighlights(entities).size
     }
 
     private fun normalizePage(page: Int, totalPages: Int): Int {

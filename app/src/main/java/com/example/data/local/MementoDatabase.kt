@@ -9,9 +9,11 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.data.local.dao.BookDao
 import com.example.data.local.dao.BookPageDao
+import com.example.data.local.dao.PageHighlightDao
 import com.example.data.local.dao.ReadingProgressDao
 import com.example.data.local.entity.BookEntity
 import com.example.data.local.entity.BookPageEntity
+import com.example.data.local.entity.PageHighlightEntity
 import com.example.data.local.entity.ReadingProgressEntity
 
 /**
@@ -26,7 +28,8 @@ import com.example.data.local.entity.ReadingProgressEntity
     entities = [
         BookEntity::class,
         BookPageEntity::class,
-        ReadingProgressEntity::class
+        ReadingProgressEntity::class,
+        PageHighlightEntity::class
     ],
     version = MementoDatabase.CURRENT_VERSION,
     exportSchema = false
@@ -37,10 +40,11 @@ abstract class MementoDatabase : RoomDatabase() {
     abstract fun bookDao(): BookDao
     abstract fun bookPageDao(): BookPageDao
     abstract fun readingProgressDao(): ReadingProgressDao
+    abstract fun pageHighlightDao(): PageHighlightDao
 
     companion object {
         const val DATABASE_NAME = "memento_read.db"
-        const val CURRENT_VERSION = 2
+        const val CURRENT_VERSION = 3
 
         /**
          * Nâng cấp an toàn từ lược đồ v1 lên v2:
@@ -58,6 +62,32 @@ abstract class MementoDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Nâng cấp an toàn từ lược đồ v2 lên v3:
+         * bổ sung bảng page_highlights để lưu vĩnh viễn các đoạn tô sáng yêu thích trên trang PDF.
+         */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `page_highlights` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `book_id` INTEGER NOT NULL,
+                        `page_id` INTEGER NOT NULL,
+                        `color_hex` TEXT NOT NULL,
+                        `points_json` TEXT NOT NULL,
+                        `stroke_width_ratio` REAL NOT NULL DEFAULT 0.032,
+                        `created_at` INTEGER NOT NULL DEFAULT 0,
+                        FOREIGN KEY(`book_id`) REFERENCES `books`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+                        FOREIGN KEY(`page_id`) REFERENCES `book_pages`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_page_highlights_book_id` ON `page_highlights` (`book_id`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_page_highlights_page_id` ON `page_highlights` (`page_id`)")
+            }
+        }
+
         @Volatile
         private var instance: MementoDatabase? = null
 
@@ -68,7 +98,7 @@ abstract class MementoDatabase : RoomDatabase() {
                     MementoDatabase::class.java,
                     DATABASE_NAME
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .build()
                     .also { db -> instance = db }
             }

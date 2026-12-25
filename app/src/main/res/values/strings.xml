@@ -295,7 +295,15 @@
     <string name="reader_jump_error_range">Vui lòng nhập số từ 1 đến %1$d.</string>
     <string name="reader_prev_page">Trước</string>
     <string name="reader_next_page">Sau</string>
-    <string name="reader_zoom_hint">Chụm hai ngón hoặc chạm đúp để phóng to • Vuốt ngang để lật trang</string>
+    <string name="reader_highlight_label">Tô sáng</string>
+    <string name="reader_highlight_yellow">Vàng</string>
+    <string name="reader_highlight_blue">Xanh</string>
+    <string name="reader_highlight_pink">Hồng</string>
+    <string name="reader_highlight_color_cd">Chọn bút tô sáng màu %1$s</string>
+    <string name="reader_highlight_undo">Hoàn tác</string>
+    <string name="reader_highlight_save">Lưu</string>
+    <string name="reader_highlight_saved_count">Đã lưu %1$d</string>
+    <string name="reader_highlights_saved_msg">Đã lưu %1$d nét tô sáng yêu thích.</string>
     <string name="reader_opening_pdf">Đang mở PDF…</string>
     <string name="reader_edit_btn">Chỉnh sửa</string>
     <string name="reader_file_missing">Không tìm thấy tệp trang PDF trên thiết bị.</string>

@@ -26,6 +26,8 @@ import com.example.data.backup.LocalBackupManager
 import com.example.data.local.MementoConverters
 import com.example.data.local.MementoDatabase
 import com.example.data.local.entity.BookPageEntity
+import com.example.data.local.entity.DraftHighlightStroke
+import com.example.data.local.entity.HighlightColor
 import com.example.data.model.BookSource
 import com.example.data.model.OcrStatus
 import com.example.data.model.ReadingMode
@@ -192,7 +194,7 @@ class MementoReadRobolectricTest {
         v1Helper.writableDatabase.close()
 
         val migrated = Room.databaseBuilder(context, MementoDatabase::class.java, dbName)
-            .addMigrations(MementoDatabase.MIGRATION_1_2)
+            .addMigrations(MementoDatabase.MIGRATION_1_2, MementoDatabase.MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
         try {
@@ -223,10 +225,50 @@ class MementoReadRobolectricTest {
             assertEquals(ReadingMode.SCAN_IMAGE, converter.toReadingMode(progCursor.getString(0)))
             assertEquals(0.5f, progCursor.getFloat(1), 0.001f)
             progCursor.close()
+
+            // Verify MIGRATION_2_3 created page_highlights cleanly
+            val hlCursor = migrated.openHelper.readableDatabase.query("SELECT COUNT(*) FROM page_highlights")
+            assertTrue(hlCursor.moveToFirst())
+            assertEquals(0, hlCursor.getInt(0))
+            hlCursor.close()
         } finally {
             migrated.close()
             context.deleteDatabase(dbName)
         }
+    }
+
+    @Test
+    fun `saved pdf highlights persist permanently across queries and cascade on page delete`() = runTest {
+        val bookId = repository.addBook(
+            title = "Sách Tô Sáng",
+            author = "Độc Giả",
+            description = "",
+            source = BookSource.PAPER,
+            readingStatus = ReadingStatus.READING,
+            totalPages = 2,
+            initialPage = 1
+        )
+        val p1 = repository.addPdfPage(bookId, "/local/book_pdfs/hl_p1.pdf")
+        val p2 = repository.addPdfPage(bookId, "/local/book_pdfs/hl_p2.pdf")
+
+        val drafts = listOf(
+            DraftHighlightStroke(HighlightColor.YELLOW, listOf(0.1f to 0.2f, 0.8f to 0.2f)),
+            DraftHighlightStroke(HighlightColor.PINK, listOf(0.15f to 0.5f, 0.75f to 0.51f))
+        )
+        assertEquals(2, repository.savePageHighlights(bookId, p1, drafts))
+        assertEquals(1, repository.savePageHighlights(bookId, p2, listOf(DraftHighlightStroke(HighlightColor.BLUE, listOf(0.2f to 0.3f, 0.6f to 0.3f)))))
+
+        val allHighlights = repository.observeHighlightsForBook(bookId).first()
+        assertEquals(3, allHighlights.size)
+        assertEquals(HighlightColor.YELLOW.hex, allHighlights[0].colorHex)
+        assertEquals(HighlightColor.PINK.hex, allHighlights[1].colorHex)
+        assertEquals(HighlightColor.BLUE.hex, allHighlights[2].colorHex)
+
+        // Cascade when page p1 is deleted
+        repository.deletePageAndRenumber(bookId, p1)
+        val afterDeleteP1 = repository.observeHighlightsForBook(bookId).first()
+        assertEquals(1, afterDeleteP1.size)
+        assertEquals(p2, afterDeleteP1.first().pageId)
     }
 
     @Test

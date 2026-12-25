@@ -10,6 +10,7 @@ import com.example.core.scan.Quad
 import com.example.data.backup.LocalBackupManager
 import com.example.data.local.entity.BookPageEntity
 import com.example.data.local.entity.BookWithProgress
+import com.example.data.local.entity.DraftHighlightStroke
 import com.example.data.model.BookSource
 import com.example.data.model.ReadingStats
 import com.example.data.model.ReadingStatus
@@ -85,6 +86,7 @@ class MementoViewModel(
         observeBooks()
         observeAllPageCounts()
         observeActiveDetailPages()
+        observeActiveDetailHighlights()
     }
 
     private fun cleanupOrphansAndRefreshStorage() {
@@ -187,6 +189,47 @@ class MementoViewModel(
                         )
                     }
                 }
+        }
+    }
+
+    private fun observeActiveDetailHighlights() {
+        viewModelScope.launch {
+            activeDetailBookId
+                .flatMapLatest { bookId ->
+                    if (bookId == null) flowOf(emptyList())
+                    else repository.observeHighlightsForBook(bookId).catch { emit(emptyList()) }
+                }
+                .collect { highlights ->
+                    _uiState.update { state ->
+                        state.copy(activeDetailHighlights = highlights)
+                    }
+                }
+        }
+    }
+
+    fun savePageHighlights(
+        bookId: Long,
+        pageId: Long,
+        drafts: List<DraftHighlightStroke>,
+        onSaved: () -> Unit = {}
+    ) {
+        if (drafts.isEmpty()) return
+        viewModelScope.launch {
+            runCatching {
+                repository.savePageHighlights(bookId, pageId, drafts)
+            }.onSuccess { savedCount ->
+                if (savedCount > 0) {
+                    onSaved()
+                    _events.send(
+                        UiEvent.ShowMessage(
+                            messageRes = R.string.reader_highlights_saved_msg,
+                            formatIntArg = savedCount
+                        )
+                    )
+                }
+            }.onFailure {
+                _events.send(UiEvent.ShowMessage(R.string.msg_error_generic))
+            }
         }
     }
 
